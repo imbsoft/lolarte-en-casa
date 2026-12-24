@@ -2,7 +2,7 @@
 <html lang="es-EC">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#faf8f2">
 <meta name="format-detection" content="telephone=no">
 <title>Lolarte en Casa</title>
@@ -88,6 +88,10 @@ header{position:fixed;inset:0 0 auto;z-index:5;height:var(--cab);background:var(
 .sobre header{background:transparent;color:var(--papel);border-color:#ffffff59}
 .sobre .brand img{filter:brightness(0) invert(1)}
 nav{position:fixed;inset:auto 0 0;z-index:5;display:grid;grid-template-columns:repeat(4,1fr);background:var(--papel);border-top:1px solid var(--linea);padding-bottom:env(safe-area-inset-bottom)}
+/* En iPhone la barra del navegador flota y la página se ve por detrás: el fondo sigue más allá del borde. */
+nav:after,header:before{content:'';position:absolute;left:0;right:0;height:160px;background:inherit;pointer-events:none}
+nav:after{top:100%}
+header:before{bottom:100%}
 nav button,nav a{flex-direction:column;gap:4px;height:var(--nav);font-size:min(.75rem,4.2vw,15px);font-weight:550;color:var(--gris)}
 nav .ic{position:relative;display:block}
 nav [aria-current]{color:var(--tinta);font-weight:700}
@@ -206,7 +210,7 @@ dialog{position:fixed;inset:0;z-index:10;width:100%;max-width:100%;box-shadow:0 
 .hoja{overflow:hidden}
 dialog:not([open]){pointer-events:none}
 dialog::backdrop{background:none}
-body:after{content:'';position:fixed;inset:0;z-index:9;background:var(--tinta);opacity:0;pointer-events:none}
+body:after{content:'';position:fixed;inset:-160px 0;z-index:9;background:var(--tinta);opacity:0;pointer-events:none}
 .hoja:after{opacity:.68}
 dialog[data-paso="Detalle de producto"],dialog[data-paso="Hacer pedido"],dialog[data-paso="Lolarte en Casa"],dialog[data-paso="Registrar pedido"],dialog[data-paso="Editar pieza"],dialog[data-paso="Añadir pieza"]{height:100vh;height:100dvh}
 .top{position:sticky;top:0;z-index:4;background:var(--papel);min-height:var(--cab);margin:0 calc(-1*var(--m));padding:0 calc(var(--m) - 12px) 0 var(--m);border-bottom:1px solid var(--linea)}
@@ -331,10 +335,11 @@ details p{font-size:.9375rem;margin-top:12px}
 #acceso{padding-bottom:40px}
 #acceso .nota{margin-top:16px}
 #aviso{position:fixed;inset:auto 0 calc(var(--nav) + 16px + env(safe-area-inset-bottom));margin:0 auto;border:0;width:max-content;max-width:calc(100% - 40px);background:var(--tinta);color:var(--papel);padding:14px 20px;box-shadow:0 0 0 1px #ffffff47;border-radius:2px;font-size:.9375rem;font-weight:550;pointer-events:none;z-index:8}
+dialog #aviso{inset:calc(var(--cab) + 12px + env(safe-area-inset-top)) 0 auto}
 #aviso:empty{display:none}
 
 /* Títulos animados y apertura */
-.apertura{position:fixed;inset:0;z-index:12;width:100%;height:100%;display:grid;grid-template-columns:1fr min(30vw,34vh) 1fr;gap:clamp(12px,3.6vw,48px);align-items:center;background:var(--tinta);color:var(--papel);overflow:hidden;font:400 clamp(20px,5.6vw,68px)/1 var(--serif);text-transform:uppercase;letter-spacing:-.02em}
+.apertura{box-shadow:0 160px var(--tinta),0 -160px var(--tinta);position:fixed;inset:0;z-index:12;width:100%;height:100%;display:grid;grid-template-columns:1fr min(30vw,34vh) 1fr;gap:clamp(12px,3.6vw,48px);align-items:center;background:var(--tinta);color:var(--papel);overflow:hidden;font:400 clamp(20px,5.6vw,68px)/1 var(--serif);text-transform:uppercase;letter-spacing:-.02em}
 .apertura:focus-visible{outline:none}
 .apertura:focus-visible:after{content:"Saltar presentación";font:500 .9375rem var(--sans);letter-spacing:0;position:absolute;bottom:6vh;left:50%;transform:translateX(-50%);border:1px solid;padding:12px 18px}
 .apertura .l{display:block;overflow:hidden;overflow:clip;padding:.12em 0;white-space:nowrap}
@@ -346,7 +351,7 @@ details p{font-size:.9375rem;margin-top:12px}
 
 /* Producción: taller, ayuda y estados sin conexión */
 .sobre.hoja header{color:var(--papel)}
-.abre body:before{content:'';position:fixed;inset:0;z-index:12;background:var(--tinta)}
+.abre body:before{content:'';position:fixed;inset:-160px 0;z-index:12;background:var(--tinta)}
 .sinjs{position:fixed;inset:auto 0 0;z-index:20;padding:16px var(--m);background:var(--barro);color:#fff;font-weight:600}
 .sinfoto{display:grid;place-items:center;width:100%;height:100%;min-height:72px;padding:8px;background:#e6e1d6;color:var(--gris);font-size:.75rem;text-align:center}
 .pieEnlaces{display:flex;flex-wrap:wrap;gap:0 24px;margin:0 0 18px}
