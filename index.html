@@ -58,11 +58,18 @@ small{display:block;font-size:.875rem;line-height:1.4;color:var(--gris)}
 
 /* En iPhone la barra de Safari flota y enseña lo que pasa por detrás. Ahí la página se desliza dentro de un marco
    que termina donde termina el menú: debajo solo queda el color de fondo, y la barra no cambia de tamaño. */
-.marco{height:100%;overflow:hidden;background:var(--papel)}
+.marco{--nav:56px;height:100%;overflow:hidden;background:var(--papel)}
 .marco body{padding:0;position:fixed;inset:0;overflow:hidden auto;overscroll-behavior-y:contain;scroll-padding:calc(var(--cab) + 8px) 0 calc(var(--nav) + 16px + env(safe-area-inset-bottom))}
 /* El sitio de la cabecera y del menú va por dentro: el relleno del marco correría lo que se queda fijo al deslizar. */
 .marco main{border-top:var(--cab) solid transparent;min-height:calc(100dvh - var(--nav))}
 .marco footer{border-bottom:calc(var(--nav) + env(safe-area-inset-bottom)) solid var(--papel)}
+/* Safari pinta la franja de la hora con el color de la cabecera: sobre la portada lleva el de la pieza, ya con su veta. */
+.marco:has(.hero[data-tono=bosque]){--cielo:#46523d}
+.marco:has(.hero[data-tono=teja]){--cielo:#7c3b34}
+.marco:has(.hero[data-tono=pizarra]){--cielo:#44555d}
+.marco:has(.hero[data-tono=miel]){--cielo:#856031}
+.marco .sobre header{background:var(--cielo,transparent)}
+.marco .sobre.cambia header{transition:background-color .8s cubic-bezier(.455,.03,.515,.955)}
 .marco body.hoja{overflow:hidden}
 .marco:has(.apertura){background:var(--tinta)}
 .marco:has(dialog[open][data-paso="Lolarte en Casa"]){background:var(--bosque)}
@@ -1466,7 +1473,12 @@ function llevar(cruce,hasta,duration,ease,fin){
  const t=gsap.to(cruce.tl,{progress:hasta,duration,ease,onComplete:()=>{secuencias.delete(t);cruce.soltar();fin?.()}})
  secuencias.add(t)
 }
+// En iPhone la cabecera lleva el color de la portada y cambia a la par.
+let cambiando
 function cambiarTexto(area,poner,color){
+ document.body.classList.add('cambia')
+ clearTimeout(cambiando)
+ cambiando=setTimeout(()=>document.body.classList.remove('cambia'),850)
  const tl=secuencia(),filas=area.querySelectorAll('.copy .l>span'),cifras=area.querySelectorAll('.serie>*')
  tl.fromTo(area,{backgroundColor:color},{backgroundColor:getComputedStyle(area).backgroundColor,duration:.8,ease:'power1.inOut',clearProps:'backgroundColor'},0)
  .to(filas,{yPercent:-115,duration:.32,stagger:.04,ease:'power2.in',clearProps:''},0)
