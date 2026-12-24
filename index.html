@@ -56,6 +56,17 @@ small{display:block;font-size:.875rem;line-height:1.4;color:var(--gris)}
 .row{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .round,.heart{width:48px;height:48px;flex:none}
 
+/* En iPhone la barra de Safari flota y enseña lo que pasa por detrás. Ahí la página se desliza dentro de un marco
+   que termina donde termina el menú: debajo solo queda el color de fondo, y la barra no cambia de tamaño. */
+.marco{height:100%;overflow:hidden;background:var(--papel)}
+.marco body{padding:0;position:fixed;inset:0;overflow:hidden auto;overscroll-behavior-y:contain;scroll-padding:calc(var(--cab) + 8px) 0 calc(var(--nav) + 16px + env(safe-area-inset-bottom))}
+/* El sitio de la cabecera y del menú va por dentro: el relleno del marco correría lo que se queda fijo al deslizar. */
+.marco main{border-top:var(--cab) solid transparent;min-height:calc(100dvh - var(--nav))}
+.marco footer{border-bottom:calc(var(--nav) + env(safe-area-inset-bottom)) solid var(--papel)}
+.marco body.hoja{overflow:hidden}
+.marco:has(.apertura){background:var(--tinta)}
+.marco:has(dialog[open][data-paso="Lolarte en Casa"]){background:var(--bosque)}
+
 /* Letra */
 .titular{font:400 var(--grande)/1 var(--serif);text-transform:uppercase;letter-spacing:-.022em}
 .titular .l{display:block;overflow:hidden;overflow:clip;padding:.2em .04em .08em;margin:-.2em -.04em -.06em}
@@ -154,10 +165,10 @@ article{position:relative;min-width:0}
 .info strong,.grande a,.grande button,.panel h3{overflow-wrap:anywhere}
 .info{display:grid;gap:5px;min-width:0;justify-items:start}
 .larga{grid-column:1/-1}
-.larga .product{display:grid;grid-template-columns:66% minmax(0,1fr);align-items:end;gap:0}
+.larga .product{display:grid;grid-template-columns:62% minmax(0,1fr);align-items:end;gap:0}
 .larga .foto{aspect-ratio:.98}
 .larga .info{padding:0 var(--m) 0 14px}
-.larga:nth-child(even) .product{grid-template-columns:minmax(0,1fr) 66%}
+.larga:nth-child(even) .product{grid-template-columns:minmax(0,1fr) 62%}
 .larga:nth-child(even) .foto{order:2}
 .larga:nth-child(even) .info{padding:0 14px 0 var(--m)}
 .larga .heart{position:absolute;top:0;right:calc(var(--m) - 12px)}
@@ -396,7 +407,7 @@ textarea{height:auto!important;min-height:104px;padding:10px 0!important;line-he
 @media(max-width:350px){
  :root{--m:16px;--grande:33px}
  .doble{display:block}
- .larga strong{font-size:1.0625rem}
+
  .search{gap:6px}
  .search input{font-size:1rem}
  .reminder{grid-template-columns:96px 1fr}
@@ -405,7 +416,7 @@ textarea{height:auto!important;min-height:104px;padding:10px 0!important;line-he
  main>.line .mini{width:52px}
  .carrito .mini{width:78px}
 }
-@media(max-width:380px){.larga strong{font-size:1.0625rem}}
+.larga strong{font-size:min(1.25rem,4.9vw)}
 @media(max-height:620px) and (max-width:819px){
  .portada{padding-top:calc(var(--cab) + 14px)}
  .copy{padding-bottom:12px}
@@ -527,6 +538,9 @@ textarea{height:auto!important;min-height:104px;padding:10px 0!important;line-he
   :is(button,a):hover>.rueda>span,:is(button,a):hover>.rueda:after,.coleccion:hover .rueda>span,.coleccion:hover .rueda:after{transform:translateY(-100%)}
  }
 }
+/* En iPhone nada se recalcula mientras el dedo se mueve: fotos quietas en su marco y textura sin mezcla. */
+.marco :is(.larga,.relato) .lienzo{inset:0;animation:none}
+.marco :is(.hero,.coleccion):before{mix-blend-mode:normal;opacity:.13}
 @keyframes fondo{from{transform:translateY(-4.4%)}to{transform:translateY(4.4%)}}
 @media(prefers-reduced-motion:reduce){.apertura{display:none}*,:before,:after{transition:none!important}}
 @supports not (aspect-ratio:1){
@@ -1275,6 +1289,12 @@ function secuencia(alTerminar){
 function completar(){for(const tl of [...secuencias])tl.progress(1)}
 reducir.addEventListener?.('change',()=>{if(reducir.matches){completar();observar()}})
 
+// Quién se desliza: la página entera o, en iPhone, el marco (ver «.marco» en estilo.css).
+const marco=!!(typeof CSS!=='undefined'&&CSS.supports?.('-webkit-touch-callout','none'))
+const altura=()=>marco?document.body.scrollTop:scrollY
+const mover=y=>marco?document.body.scrollTo(0,y):scrollTo(0,y)
+if(marco){const y=scrollY;document.documentElement.classList.add('marco');mover(y)}
+
 // Los renglones de un título suben desde su propia línea.
 function alzar(tl,root,t=0){
  const filas=root?.querySelectorAll('.titular .l>span')
@@ -1348,12 +1368,12 @@ function observar(){
   const nuevos=entradas.filter(e=>e.isIntersecting).map(e=>e.target)
   if(!nuevos.length||visto!==observador)return
   for(const el of nuevos){visto.unobserve(el);el.classList.remove('espera')}
-  if(animar())secuencia().fromTo(nuevos,{y:26,opacity:0},{y:0,opacity:1,duration:.7,stagger:.07},0)
- },{rootMargin:'0px 0px -6% 0px'})
+  if(animar())secuencia().fromTo(nuevos,{y:18,opacity:0},{y:0,opacity:1,duration:.55,stagger:.05},0)
+ },{rootMargin:'0px'})
  // En el taller nada se mueve al desplazarse: un botón que entra en movimiento se escapa del dedo.
  if(enTaller())return
  for(const el of main.querySelectorAll('article,main>.line,.panel,.relato>*')){
-  if(el.getBoundingClientRect().top<innerHeight*.94)continue
+  if(el.getBoundingClientRect().top<innerHeight)continue
   el.classList.add('espera')
   visto.observe(el)
  }
@@ -1369,9 +1389,9 @@ function revelar(){
 let cuadro=0
 function desplazado(){
  const hero=main.querySelector('.hero')
- document.body?.classList?.toggle('sobre',!!hero&&scrollY<36)
+ document.body?.classList?.toggle('sobre',!!hero&&altura()<36)
 }
-window.addEventListener?.('scroll',()=>{if(!cuadro)cuadro=requestAnimationFrame(()=>{cuadro=0;desplazado()})},{passive:true})
+window.addEventListener?.('scroll',()=>{if(!cuadro)cuadro=requestAnimationFrame(()=>{cuadro=0;desplazado();recordarSitio()})},{passive:true,capture:marco})
 
 // Al pasar de una hoja a otra, la hoja se desliza hasta su nueva altura. «antes» es su borde superior previo.
 function presentar(antes,quieta){
@@ -1644,6 +1664,9 @@ function anotar(mas,nuevo){
  try{hist?.[nuevo?'pushState':'replaceState'](l,'',remoto?perdida?location.href:direccionDe(l):undefined)}catch{}
  ponerTitulo(l)
 }
+// El navegador recuerda dónde iba cada página; dentro del marco hay que hacerlo a mano.
+const sitios=new Map(),sitio=()=>[page,cat,query].join('|')
+const recordarSitio=()=>{if(marco&&!modal.open)sitios.set(sitio(),altura())}
 function ponerTitulo(l){if(remoto)document.title=tituloDe(l)}
 let abridor=null
 // El segundo toque de un doble toque caería sobre lo que acaba de aparecer bajo el dedo: confirmaría un pago sin leerlo.
@@ -1728,7 +1751,7 @@ function ir(k,atras=false){
  if(!atras)anotar({},!hojaAntes&&cambia)
  render()
  main.focus({preventScroll:true})
- scrollTo(0,0);navegar()
+ mover(0);navegar()
  if(remoto)refrescar()
 }
 // Trae cambios de otros teléfonos sin mover la pantalla si nada cambió.
@@ -1759,15 +1782,15 @@ function repintar(){
  const actual=document.activeElement
  if(!atrasado||pulsando||modal.open||porEnviar.size||['cobros','ajustes'].includes(page)&&vendedora||main.contains(actual)&&actual.matches('input,select,textarea'))return
  atrasado=false
- const a=actual?.dataset?.a,y=scrollY,abiertos=[...main.querySelectorAll('.panel details[open]')].map(d=>d.closest('.panel').dataset.numero)
+ const a=actual?.dataset?.a,y=altura(),abiertos=[...main.querySelectorAll('.panel details[open]')].map(d=>d.closest('.panel').dataset.numero)
  const resumen=actual?.closest?.('summary')&&actual.closest('.panel')?.dataset.numero
  // Un pedido nuevo entra por arriba: la tarjeta que se está mirando no se mueve de su sitio.
- const borde=el=>el?el.getBoundingClientRect().top:0,ancla=scrollY>8&&[...main.querySelectorAll('.panel')].find(el=>el.getBoundingClientRect().bottom>120),alto=borde(ancla)
+ const borde=el=>el?el.getBoundingClientRect().top:0,ancla=altura()>8&&[...main.querySelectorAll('.panel')].find(el=>el.getBoundingClientRect().bottom>120),alto=borde(ancla)
  render()
  for(const n of abiertos)main.querySelector(`.panel[data-numero="${n}"] details`)?.setAttribute('open','')
- scrollTo(0,y)
+ mover(y)
  const misma=ancla&&main.querySelector(`.panel[data-numero="${ancla.dataset.numero}"]`)
- if(misma)scrollBy(0,borde(misma)-alto)
+ if(misma)mover(altura()+borde(misma)-alto)
  const vuelve=a?`[data-a="${CSS.escape(a)}"]`:resumen?`.panel[data-numero="${resumen}"] summary`:''
  if(vuelve)main.querySelector(vuelve)?.focus({preventScroll:true})
 }
@@ -1918,7 +1941,7 @@ document.addEventListener('submit',async e=>{
   else{
    const q=$('#q').value.trim()
    filtrar('Todos',q);revelar()
-   if(!q)irATienda();else{scrollTo(0,0);main.focus({preventScroll:true});const n=main.querySelectorAll('article').length;aviso(n?plural(n,'pieza encontrada','piezas encontradas'):'Sin resultados')}
+   if(!q)irATienda();else{mover(0);main.focus({preventScroll:true});const n=main.querySelectorAll('article').length;aviso(n?plural(n,'pieza encontrada','piezas encontradas'):'Sin resultados')}
   }
  }catch(err){
   if(sinSesion(err))return
@@ -2002,8 +2025,8 @@ async function fijarUnidades(id){
  if(x.va!==fisico)return fijarUnidades(id)
  porEnviar.delete(id)
  if(porEnviar.size||page!=='inventario')return
- const foco=document.activeElement?.dataset?.a||(document.activeElement?.dataset?.unidades&&'inc:'+id),y=scrollY
- render();scrollTo(0,y)
+ const foco=document.activeElement?.dataset?.a||(document.activeElement?.dataset?.unidades&&'inc:'+id),y=altura()
+ render();mover(y)
  const control=foco&&main.querySelector(`[data-a="${CSS.escape(foco)}"]`)
  control?.focus({preventScroll:true})
  acentuar(main.querySelector(`[data-unidades="${id}"]`)?.closest('.line'))
@@ -2055,7 +2078,7 @@ async function resolver(b){
  case 'cat':case 'limpiar':{
   const enLista=!!b.closest?.('.tabs')
   filtrar(a==='cat'?i:'Todos','')
-  if(a==='limpiar')irATienda();else scrollTo(0,0)
+  if(a==='limpiar')irATienda();else mover(0)
   revelar()
   const t=$('.tab[aria-pressed=true]');verPestana();(enLista?t:main)?.focus({preventScroll:true});break
  }
@@ -2263,8 +2286,10 @@ window.addEventListener?.('popstate',e=>{
  const {page:p='inicio',cat:c='Todos',query:q='',pieza}=l
  if(modal.open&&(pieza===undefined||p!==page))ocultar()
  if(p!==page||c!==cat||q!==query){
+  const guardada=sitios.get([p,c,q].join('|'))||0
   ir(p,true)
   if(c!=='Todos'||q){cat=c;query=q;render()}
+  if(marco)mover(guardada)
  }
  if(l.hoja&&piezas[pieza]?.visible){vista=0;personal='';ficha(pieza)}
  else if(l.hoja)anotar({},false)
