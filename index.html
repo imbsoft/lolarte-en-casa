@@ -78,7 +78,8 @@ small{display:block;font-size:.875rem;line-height:1.4;color:var(--gris)}
 .titular{font:400 var(--grande)/1 var(--serif);text-transform:uppercase;letter-spacing:-.022em}
 .titular .l{display:block;overflow:hidden;overflow:clip;padding:.2em .04em .08em;margin:-.2em -.04em -.06em}
 .titular .l>span{display:block;overflow-wrap:anywhere}
-.titular .l:nth-child(2){text-align:right}
+/* La segunda línea entra un poco, sin irse al otro lado. En columnas angostas la sangría cede para no partir palabras. */
+.titular .l:nth-child(2){margin-left:clamp(-.04em,100% - 6.2em,1.1em)}
 .nota{font:450 .875rem/1.4 var(--sans);color:inherit;opacity:.82}
 .hero .nota,.coleccion .nota{opacity:1}
 h3{font:400 1.5rem/1.05 var(--serif);text-transform:uppercase;letter-spacing:-.015em}
@@ -197,7 +198,7 @@ article{position:relative;min-width:0}
 /* Relato y pie */
 .relato{padding:44px 0 56px;border-top:1px solid var(--linea);margin:0 calc(-1*var(--m));padding-inline:var(--m)}
 .relato .foto{aspect-ratio:1.3;margin:22px 0 24px}
-.relato .nota{margin:8px 0 14px}
+.relato h3{margin-bottom:14px}
 .relato p{margin-bottom:22px;max-width:36em}
 footer{background:var(--tinta);color:var(--papel);padding:40px var(--m) 34px;margin-top:48px}
 footer p{font:400 1.375rem/1.2 var(--serif);text-transform:uppercase;margin-bottom:22px}
@@ -233,6 +234,9 @@ body:after{content:'';position:fixed;inset:-160px 0;z-index:9;background:var(--t
 dialog[data-paso="Detalle de producto"],dialog[data-paso="Hacer pedido"],dialog[data-paso="Lolarte en Casa"],dialog[data-paso="Registrar pedido"],dialog[data-paso="Editar pieza"],dialog[data-paso="Añadir pieza"]{height:100vh;height:100dvh}
 .top{position:sticky;top:0;z-index:4;background:var(--papel);min-height:var(--cab);margin:0 calc(-1*var(--m));padding:0 calc(var(--m) - 12px) 0 var(--m);border-bottom:1px solid var(--linea)}
 #titulo{font-size:.9375rem;font-weight:600;line-height:1.3}
+/* Recibe el foco para que se lea al abrir, pero no es un botón: sin recuadro. */
+#titulo:focus-visible{outline:none}
+#titulo img{width:88px;height:auto;filter:brightness(0) invert(1)}
 dialog>p{margin-top:16px}
 [role=alert]{color:var(--barro);font-weight:600}
 [role=alert]:empty{display:none}
@@ -309,7 +313,7 @@ legend{padding:0;margin-bottom:10px}
 .pago{display:flex;align-items:center;gap:18px;padding:22px 0 4px}
 .pago>div{flex:1;min-width:0}
 .pago .titular{font-size:1.875rem;margin-bottom:8px}
-.pago .titular .l:nth-child(2){text-align:left}
+.pago .titular .l:nth-child(2){margin-left:-.04em}
 .pago .mini{width:104px}
 .pago .precio{font-size:1.25rem}
 .alerta{color:var(--barro);font-weight:600}
@@ -468,9 +472,9 @@ textarea{height:auto!important;min-height:104px;padding:10px 0!important;line-he
  .plato.sola .foto{aspect-ratio:1.94}
  .plato.sola .lienzo img{width:40%}
  strong{font-size:1.5rem}
- .relato{display:grid;grid-template-columns:1.15fr 1fr;column-gap:64px;padding-block:90px;align-content:center;justify-items:start}
+ .relato{display:grid;grid-template:auto 1fr auto 1fr/1.15fr 1fr;column-gap:64px;padding-block:90px;align-content:center;justify-items:start}
  .relato .titular{grid-column:1/-1;width:100%;margin-bottom:36px}
- .relato .foto{grid-row:2/7;width:100%;margin:0}
+ .relato .foto{grid-row:2/5;width:100%;margin:0}
  .relato h3{align-self:end;font-size:2.125rem}
  .coleccion{height:min(620px,78svh);padding-top:44px}
  .coleccion .titular{width:46%}
@@ -594,7 +598,7 @@ textarea{height:auto!important;min-height:104px;padding:10px 0!important;line-he
 // Piezas de partida y reglas del negocio. Las usan la página, el servidor y las pruebas.
 const slug=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')
 const piezas = [
- ['Casita rústica','Casitas',2050,6,'24 × 18 × 18 cm','Madera tallada y pintada a mano en Cuenca. Incluye jaladera para colgar.',['0','v0','v1','v2','v3']],
+ ['Casita rústica','Casitas',2050,6,'24 × 18 × 18 cm','Casita de madera con techo rojo y flores pintadas. Incluye jaladera para colgar.',['0','v0','v1','v2','v3']],
  ['Casita de campo','Casitas',2550,8,'24 cm de alto','Casita de madera con fachada blanca y detalles florales.',['1']],
  ['Casita antigua','Casitas',2550,4,'26 cm de alto','Casita de madera con ventana circular y enredaderas.',['2']],
  ['Casita con regadera','Casitas',2000,5,'20 cm de alto','Casita colgante de madera con una pequeña regadera.',['3']],
@@ -944,9 +948,9 @@ function vistaNav(){
 const vistaAcciones=()=>btn('buscar',ico('buscar'),'round','aria-label="Buscar"')+irA('favoritos',ico('favoritos'),'round','aria-label="Favoritos"')+btn('menu',ico('menu'),'round menu','aria-label="Abrir menú" aria-haspopup="dialog"')
 function vistaPie(){
  const t=config.taller
- return `<p>Lolarte en Casa<br>Hecho a mano en Cuenca, Ecuador</p>
+ return `<p>Lolarte en Casa<br>Cuenca, Ecuador</p>
  <div class="pieEnlaces">${irA('ayuda','Cómo comprar','texto')}${irA('privacidad','Privacidad','texto')}${irA('panel','Acceso del taller','texto')}${t?wa(t.whatsapp,'Hola, vi una pieza en Lolarte en Casa y tengo una pregunta.','WhatsApp','texto'):''}</div>
- <div><small id="modo">${config.demo?'Demostración · Sin cobros reales':t?esc(t.direccion)+' · '+esc(t.horario):'Cuenca, Ecuador'}</small>${config.demo?'<small>Imágenes de referencia y datos de ejemplo</small>':''}</div>`
+ <div><small id="modo">${config.demo?'Demostración · Sin cobros reales':t?esc(t.direccion)+' · '+esc(t.horario):'Artesanía en madera'}</small>${config.demo?'<small>Imágenes de referencia y datos de ejemplo</small>':''}</div>`
 }
 
 function corazon(id){
@@ -966,7 +970,7 @@ function portada(){
  // Las fotos que aún no se ven esperan a que la página termine de cargar.
  return `<section class="hero frio" aria-label="Piezas destacadas" ${varias?'aria-roledescription="carrusel"':''} data-tono="${tonos[protagonista%4]}">
  <div class="portada">
- <div class="copy">${titular(p.nombre)}${nota('hecha a mano en Cuenca')}</div>
+ <div class="copy">${titular(p.nombre)}${nota(esc(p.medida))}</div>
  <div class="escena"><div class="fotos">${capas(protagonista,'portada',true)}</div>
  ${enlace(lugar,'pieza:'+p.id,'','abrirFoto','aria-hidden="true" tabindex="-1"')}${varias?btn('siguiente',capas(vuelta(protagonista+1),'previa'),'previa','aria-hidden="true" tabindex="-1"'):''}
  </div>
@@ -984,7 +988,7 @@ function vacio(t,a,b){
 }
 function colecciones(){
  const cs=categorias()
- return sello('Nuestras categorías',plural(visibles().length,'pieza hecha','piezas hechas')+' a mano')+`<div class="colecciones">${cs.map((k,i)=>
+ return sello('Nuestras categorías',plural(visibles().length,'pieza','piezas'))+`<div class="colecciones">${cs.map((k,i)=>
   enlace({cat:k},'cat:'+esc(k),`${titular(rotulo(k),'span')}${nota(plural(visibles().filter(p=>p.categoria===k).length,'pieza','piezas'))}
   <span class="disco">${img(caraDe(k),'','','disco',i===0)}</span>
   <span class="pastilla" aria-hidden="true">${rueda('Ver piezas')}</span><span class="numero" aria-hidden="true">${tres(i+1)}</span>`,'coleccion',`data-tono="${tonos[i%4]}"`)).join('')}</div>`
@@ -1025,15 +1029,15 @@ function catalogo(){
  <section class="tienda" id="tienda" aria-label="Tienda">
  <form class="search" role="search" action="/buscar">${ico('buscar')}<input id="q" name="q" type="search" enterkeyhint="search" aria-label="Buscar piezas" placeholder="¿Qué deseas para tu hogar?" value="${esc(query)}" maxlength="60" autocomplete="off"><button class="round" aria-label="Buscar">${ico('flecha')}</button></form>
  <div class="tabs" role="group" aria-label="Categorías">${btn('limpiar','Todo','tab',`aria-pressed="${todo}"`)}${categorias().map(k=>btn('cat:'+esc(k),esc(rotulo(k)),'tab',`aria-pressed="${cat===k}"`)).join('')}</div>
- <div class="cabeza" id="coleccion">${titular(titulo,todo&&heroes.length?'h2':'h1')}<div class="row">${nota(query?plural(items.length,'pieza','piezas')+' para «'+esc(query)+'»':plural(items.length,'pieza hecha','piezas hechas')+' a mano')}${items.length>1?orden:''}</div></div>
+ <div class="cabeza" id="coleccion">${titular(titulo,todo&&heroes.length?'h2':'h1')}<div class="row">${nota(query?plural(items.length,'pieza','piezas')+' para «'+esc(query)+'»':plural(items.length,'pieza','piezas'))}${items.length>1?orden:''}</div></div>
  ${items.length?`<div class="grid">${tarjetas(items)}</div>`:`<div class="vacio"><p>No encontramos piezas con «${esc(query)}». Prueba con otra palabra o mira todo el taller.</p>${btn('limpiar','Ver todo','primary')}</div>`}
  </section>${todo?relato():''}`
 }
 function relato(){
  return `<section class="relato">${titular('Decora sin dudas','h2')}
  <div class="foto">${lienzo(img('v0','','Casita rústica vista de lado, con el techo rojo','tarjeta'))}</div>
- <h3>Con arte<br>hecho a mano</h3>${nota('Cuenca, Ecuador')}
- <p>Madera tallada y pintada a mano. Pide tu pieza con un nombre o con otros colores y recógela en el taller o recíbela en casa.</p>
+ <h3>Con arte<br>hecho a mano</h3>
+ <p>Pide tu pieza con un nombre o con otros colores y recógela en el taller o recíbela en casa.</p>
  ${irA('categorias','Ver categorías','primary')}</section>`
 }
 
@@ -1190,7 +1194,7 @@ function apertura(){
 function panel(){
  if(remoto&&!vendedora)return sello('Panel de vendedora','solo para el taller')+`<form id="acceso"><label>Clave del taller<input name="pin" type="password" autocomplete="current-password" required maxlength="100" autocapitalize="none" spellcheck="false"></label><p role="alert"></p><button class="primary wide">${rueda('Entrar')}</button>${config.demo?'<p class="nota">La ventana donde se abrió el servidor indica dónde está la clave.</p>':''}</form>`
  const tab=(k,t)=>irA(k,t,'tab',page===k?'aria-current="page"':'')
- const cabeza=sello({cobros:'Datos de cobro',ajustes:'Datos del taller',inventario:'Piezas'}[page]||'Panel de vendedora',config.demo?'Cuenca, taller de demostración':'taller de Cuenca')+
+ const cabeza=sello({cobros:'Datos de cobro',ajustes:'Datos del taller',inventario:'Piezas'}[page]||'Panel de vendedora',config.demo?'taller de demostración':'pedidos, piezas y cobros')+
   `<div class="tabs fijas">${tab('panel','Pedidos')}${tab('inventario','Piezas')}${tab('cobros','Cobros')}${remoto?tab('ajustes','Ajustes')+btn('salir','Salir','tab'):''}</div>`
  return cabeza+({inventario:existencias,cobros,ajustes}[page]||listaPedidos)()
 }
@@ -1265,7 +1269,7 @@ function paginaPrivacidad(){
  ${t?wa(t.whatsapp,'Hola, quiero hacer una consulta sobre mis datos en Lolarte en Casa.','Escribir por WhatsApp','primary'):''}</div>`
 }
 const enlaces=()=>'<div class="enlaces">'+Object.entries({pedidos:'Mis pedidos',favoritos:'Favoritos',ayuda:'Cómo comprar',privacidad:'Privacidad',...((config.demo||vendedora)&&{panel:'Panel de vendedora'})}).map(([k,t])=>irA(k,ico(k)+'<span>'+t+'</span>'+ico('flecha'),'enlace')).join('')+'</div>'
-const cuerpoMenu=()=>`<div class="grande">${irA('inicio',rueda('Inicio'))}${irA('categorias',rueda('Categorías'))}${btn('cesta',rueda('Carrito'))}${irA('pedidos',rueda('Mis pedidos'))}${irA('favoritos',rueda('Favoritos'))}${irA('ayuda',rueda('Cómo comprar'))}</div><p class="nota">Hecho a mano en Cuenca, Ecuador</p>`
+const cuerpoMenu=()=>`<div class="grande">${irA('inicio',rueda('Inicio'))}${irA('categorias',rueda('Categorías'))}${btn('cesta',rueda('Carrito'))}${irA('pedidos',rueda('Mis pedidos'))}${irA('favoritos',rueda('Favoritos'))}${irA('ayuda',rueda('Cómo comprar'))}</div>`
 
 function contenido(){
  switch(page){
@@ -1720,6 +1724,10 @@ function abrir(t,cuerpo,{quieta=false,pieza}={}){
  if(abierta)sacarAviso()
  modal.dataset.paso=t
  modal.innerHTML=hoja(t,cuerpo)
+ if(t==='Lolarte en Casa'){
+  const logo=$('.brand img')?.cloneNode()
+  if(logo){logo.alt=t;modal.querySelector('#titulo').replaceChildren(logo)}
+ }
  const previo=hist?.state||{}
  if(!abierta)mostrar()
  anotar({hoja:1,...(pieza!==undefined&&{pieza}),...(abierta&&previo.directa&&{directa:1})},!abierta&&!previo.hoja)
@@ -2207,6 +2215,7 @@ function moverGaleria(dir,cruce,pedida=false){
  const texto=()=>{
   $('.contador').textContent=tres(p.id+1)
   $('.serie .precio').textContent=dinero(p.precio)
+  $('.copy .nota').textContent='('+p.medida+')'
   $('.copy h1').outerHTML=titular(p.nombre)
   for(const b of area.querySelectorAll('[data-a^="pieza:"]')){b.dataset.a='pieza:'+p.id;if(b.tagName==='A')b.href=direccionDe({pieza:p.id})}
   $('.base .link').setAttribute('aria-label','Ver pieza, '+p.nombre)
